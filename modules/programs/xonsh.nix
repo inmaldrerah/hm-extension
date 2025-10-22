@@ -35,11 +35,20 @@ in {
   options.programs.xonsh = {
     enable = mkEnableOption "xonsh";
 
-    package = mkOption {
+    package = mkPackageOption pkgs "xonsh" {};
+
+    finalPackage = mkOption {
       type = types.package;
-      default = pkgs.xonsh;
-      defaultText = literalExpression "pkgs.xonsh";
-      description = "The package to use for xonsh.";
+      internal = true;
+      description = "Package that will actually get installed";
+    };
+
+    extraPackages = mkOption {
+      default = (ps: []);
+      type =
+        with types;
+        coercedTo (listOf lib.types.package) (v: (_: v)) (functionTo (listOf lib.types.package));
+      description = "Add the specified extra packages to the xonsh package";
     };
 
     rcFiles = mkOption {
@@ -69,7 +78,12 @@ in {
   };
 
   config = mkIf cfg.enable {
-    home.packages = [ cfg.package ];
+    home.packages = [ cfg.finalPackage ];
+
+    programs.xonsh.finalPackage =
+      cfg.package.override (old: {
+        inherit (cfg) extraPackages;
+      });
 
     xdg.configFile = mkMerge [
       (listToAttrs (map (set: {
