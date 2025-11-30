@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 with lib;
 
@@ -19,13 +24,13 @@ let
     __yazi_init()
     del __yazi_init
   '';
-in {
+in
+{
   options.programs.yazi = {
     enableXonshIntegration = mkEnableOption "Xonsh integration";
   };
 
   config = mkIf cfg.enable {
-    programs.xonsh.rcFiles."yazi.xsh".text =
-      mkIf cfg.enableXonshIntegration xonshIntegration;
+    programs.xonsh.extraConfig = mkIf cfg.enableXonshIntegration xonshIntegration;
   };
 }

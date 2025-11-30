@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 with lib;
 
@@ -6,7 +11,8 @@ let
 
   cfg = config.programs.zoxide;
 
-in {
+in
+{
   options.programs.zoxide = {
     enableXonshIntegration = mkOption {
       default = true;
@@ -18,9 +24,8 @@ in {
   };
 
   config = mkIf cfg.enable {
-    programs.xonsh.rcFiles."zoxide.xsh".text =
-      mkIf cfg.enableXonshIntegration ''
-        execx($(${cfg.package}/bin/zoxide init xonsh), 'exec', __xonsh__.ctx, filename='zoxide')
-      '';
+    programs.xonsh.extraConfig = mkIf cfg.enableXonshIntegration ''
+      execx($(${cfg.package}/bin/zoxide init xonsh), 'exec', __xonsh__.ctx, filename='zoxide')
+    '';
   };
 }
