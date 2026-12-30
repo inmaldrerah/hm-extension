@@ -35,6 +35,8 @@ let
       };
     }
   );
+
+  homeManagerSessionVars = "${config.home.profileDirectory}/etc/profile.d/hm-session-vars.sh";
 in
 {
   meta.maintainers = [ maintainers.inmaldrerah ];
@@ -112,6 +114,8 @@ in
             if ${if cfg.loadAllXontribs then "True" else "False"}:
               xontribs = __import__("xonsh").xontribs
               xontribs.xontribs_load(xontribs.get_xontribs().keys())
+          if p"${homeManagerSessionVars}".is_file():
+            source-bash "${homeManagerSessionVars}"
         ''
         + cfg.extraConfig;
       }
